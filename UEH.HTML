@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lộ trình & Phương pháp Học tập TMĐT UEH</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-blue-700 via-indigo-700 to-violet-800 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <span class="bg-indigo-500/30 text-indigo-200 text-xs font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider">
+                        Chương Trình Đào Tạo Chuẩn UEH
+                    </span>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">
+                        Bảng Lộ Trình Học Tập & Tư Duy TMĐT
+                    </h1>
+                    <p class="text-indigo-200 text-sm mt-1">
+                        Rèn luyện phản xạ và tư duy logic chuyên sâu qua từng học kỳ của Thương mại điện tử
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="exportToCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 shadow transition duration-200">
+                        <i class="fa-solid fa-file-excel"></i> Xuất File CSV / Excel
+                    </button>
+                    <button onclick="resetData()" class="bg-slate-700/50 hover:bg-slate-700 text-slate-200 px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 border border-slate-600 transition duration-200">
+                        <i class="fa-solid fa-rotate-left"></i> Khôi Phục Mặc Định
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress Card -->
+            <div class="mt-6 bg-white/10 rounded-xl p-4 backdrop-blur-sm border border-white/15">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-2 gap-2">
+                    <span class="text-sm font-medium text-indigo-100 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-line"></i> Tiến độ hoàn thành chương trình học
+                    </span>
+                    <span id="progress-text" class="text-sm font-bold bg-white/20 px-2.5 py-0.5 rounded-full">0/30 Môn (0%)</span>
+                </div>
+                <div class="w-full bg-indigo-950/40 rounded-full h-3 overflow-hidden border border-white/5">
+                    <div id="progress-bar" class="bg-gradient-to-r from-emerald-400 to-teal-300 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 sm:px-6 lg:px-8">
+        
+        <!-- Controls -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 mb-6 flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
+            <!-- Search -->
+            <div class="relative flex-grow max-w-lg">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </div>
+                <input type="text" id="search-input" oninput="filterData()" placeholder="Tìm kiếm môn học, nghề nghiệp, chú ý..." class="block w-full pl-10 pr-3 py-2 border border-slate-200 rounded-lg bg-slate-50 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm transition duration-150">
+            </div>
+
+            <!-- Filter Tabs -->
+            <div class="flex flex-wrap gap-1 bg-slate-100 p-1 rounded-lg custom-scrollbar overflow-x-auto">
+                <button onclick="setSemesterFilter('All')" class="semester-tab px-3 py-1.5 rounded-md text-xs font-semibold transition duration-150 whitespace-nowrap bg-white text-slate-800 shadow-sm" data-semester="All">Tất Cả</button>
+                <button onclick="setSemesterFilter('Học Kỳ 1')" class="semester-tab px-3 py-1.5 rounded-md text-xs font-semibold transition duration-150 whitespace-nowrap text-slate-600 hover:text-slate-800" data-semester="Học Kỳ 1">HK 1</button>
+                <button onclick="setSemesterFilter('Học Kỳ 2')" class="semester-tab px-3 py-1.5 rounded-md text-xs font-semibold transition duration-150 whitespace-nowrap text-slate-600 hover:text-slate-800" data-semester="Học Kỳ 2">HK 2</button>
+                <button onclick="setSemesterFilter('Học Kỳ 3')" class="semester-tab px-3 py-1.5 rounded-md text-xs font-semibold transition duration-150 whitespace-nowrap text-slate-600 hover:text-slate-800" data-semester="Học Kỳ 3">HK 3</button>
+                <button onclick="setSemesterFilter('Học Kỳ 4')" class="semester-tab px-3 py-1.5 rounded-md text-xs font-semibold transition duration-150 whitespace-nowrap text-slate-600 hover:text-slate-800" data-semester="Học Kỳ 4">HK 4</button>
+                <button onclick="setSemesterFilter('Học Kỳ 5')" class="semester-tab px-3 py-1.5 rounded-md text-xs font-semibold transition duration-150 whitespace-nowrap text-slate-600 hover:text-slate-800" data-semester="Học Kỳ 5">HK 5</button>
+                <button onclick="setSemesterFilter('Học Kỳ 6')" class="semester-tab px-3 py-1.5 rounded-md text-xs font-semibold transition duration-150 whitespace-nowrap text-slate-600 hover:text-slate-800" data-semester="Học Kỳ 6">HK 6 & 7</button>
+            </div>
+        </div>
+
+        <!-- Notification Bar (Auto Saved) -->
+        <div id="save-indicator" class="hidden fixed bottom-5 right-5 z-50 bg-emerald-600 text-white px-4 py-3 rounded-lg shadow-lg flex items-center gap-2 transition-all duration-300">
+            <i class="fa-solid fa-circle-check"></i> <span>Tự động lưu thay đổi thành công!</span>
+        </div>
+
+        <!-- Spreadsheet Container -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center flex-wrap gap-2">
+                <div class="flex items-center gap-2 text-xs text-slate-500">
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 bg-indigo-50 border border-indigo-200 rounded"></span> HK1 - HK2</span>
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 bg-emerald-50 border border-emerald-200 rounded"></span> HK3 - HK4</span>
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 bg-amber-50 border border-amber-200 rounded"></span> HK5 - HK7</span>
+                </div>
+                <span class="text-xs font-medium text-indigo-600 italic"><i class="fa-solid fa-pen-to-square"></i> Nhấp đúp vào cột "Link học YT" hoặc "Ghi chú" để chỉnh sửa trực tiếp!</span>
+            </div>
+            
+            <div class="overflow-x-auto custom-scrollbar">
+                <table class="w-full text-left border-collapse min-w-[1000px]">
+                    <thead>
+                        <tr class="border-b border-slate-200 bg-slate-100 text-slate-700 font-bold text-xs uppercase tracking-wider">
+                            <th class="py-3 px-4 text-center w-12">Đã học</th>
+                            <th class="py-3 px-3 text-center w-12">STT</th>
+                            <th class="py-3 px-4 w-28">Học Kỳ</th>
+                            <th class="py-3 px-4 w-52">Môn Học (Chuẩn UEH)</th>
+                            <th class="py-3 px-4 w-48">Link học YT (Có thể sửa)</th>
+                            <th class="py-3 px-4 w-40">Link UEH</th>
+                            <th class="py-3 px-4 min-w-[220px]">Chú ý từng môn</th>
+                            <th class="py-3 px-4 min-w-[220px]">Ghi chú (Đề, Công cụ)</th>
+                            <th class="py-3 px-4 w-44">Định hướng nghề nghiệp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body" class="divide-y divide-slate-200 text-sm">
+                        <!-- Table content dynamically loaded -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tips Panel -->
+        <div class="mt-8 bg-indigo-50 rounded-xl p-5 border border-indigo-100 shadow-sm">
+            <h3 class="text-indigo-900 font-bold text-base flex items-center gap-2 mb-3">
+                <i class="fa-solid fa-lightbulb text-amber-500"></i> Chiến lược nâng cao tư duy của Thủ khoa UEH
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-indigo-800">
+                <div class="bg-white p-4 rounded-lg border border-indigo-100/50">
+                    <span class="font-bold text-indigo-900 block mb-1">💡 Đọc lướt giáo trình (Skimming)</span>
+                    Dành ra 15 phút trước buổi học để quét qua nội dung chính. Tạo trước cho não bộ một "bản đồ tư duy" để tiếp nhận thông tin hiệu quả hơn khi nghe giảng.
+                </div>
+                <div class="bg-white p-4 rounded-lg border border-indigo-100/50">
+                    <span class="font-bold text-indigo-900 block mb-1">🔥 Tìm Kiếm Quizlet / Flashcards</span>
+                    Đối với các môn giáo trình dày (Kinh tế vi mô, Marketing...), sử dụng công cụ Quizlet gõ từ khóa "UEH [Tên Môn]" để học lý thuyết siêu tốc bằng Flashcard.
+                </div>
+                <div class="bg-white p-4 rounded-lg border border-indigo-100/50">
+                    <span class="font-bold text-indigo-900 block mb-1">💎 Lead Team & Xung Phong</span>
+                    Xung phong giải bài tập khó và nhận vai trò Leader. Việc xử lý các vấn đề thực tế chính là "bài tập tạ" tốt nhất giúp nâng cao khả năng phản xạ của não bộ.
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800 text-slate-400 py-6 border-t border-slate-700 mt-auto text-center text-xs">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>© 2026 Chương trình Đào tạo Cử nhân TMĐT UEH - Thiết kế tối ưu tư duy và phản xạ.</p>
+            <p class="mt-1 text-slate-500">Bảng tính tự động lưu trữ dữ liệu vào trình duyệt của bạn (Local Storage) để bảo mật thông tin.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Default Core Curriculum Data
+        const defaultCurriculum = [
+            {
+                stt: 1,
+                semester: "Học Kỳ 1",
+                subject: "Toán dành cho kinh tế và quản trị",
+                ytLink: "",
+                uehLink: "https://tuyensinh.ueh.edu.vn/bai-viet/thuong-mai-dien-tu-dai-hoc-chinh-quy-chuong-trinh-chuan/",
+                attention: "Học ứng dụng Đạo hàm (Marginal Analysis), cực trị lợi nhuận/chi phí, Quy hoạch tuyến tính (phân bổ tài nguyên). Tránh học vẹt công thức.",
+                notes: "Thực hành qua app Brilliant.org để rèn logic; tính toán lãi đơn, lãi kép, dòng tiền hiện tại/tương lai (TVM).",
+                career: "Machine Learning, AI, Data Science",
+                completed: false,
+                class: "bg-indigo-55/30"
+            },
+            {
+                stt: 2,
+                semester: "Học Kỳ 1",
+                subject: "Nguyên lý kế toán",
+                ytLink: "https://www.youtube.com/playlist?list=PLt2B4KqgXv2v-1S6p2yM6V_26g_qDcoU1",
+                uehLink: "https://tuyensinh.ueh.edu.vn/bai-viet/thuong-mai-dien-tu-dai-hoc-chinh-quy-chuong-trinh-chuan/",
+                attention: "Nắm chắc phương trình: Tài sản = Nợ phải trả + Vốn chủ sở hữu. Hiểu logic ghi sổ kép (Nợ/Có), nguyên tắc dồn tích.",
+                notes: "Luyện định khoản sơ đồ chữ T, đọc bảng cân đối kế toán, BCKQKD. Công cụ: Liên hệ mentor mất gốc.",
+                career: "Financial Analyst, ERP Consultant",
+                completed: false
+            },
+            {
+                stt: 3,
+                semester: "Học Kỳ 1",
+                subject: "Kinh tế vi mô",
+                ytLink: "https://www.youtube.com/playlist?list=PL3n-P3K7h_un_bT5N_lKkR5D6P8_4_z16",
+                uehLink: "https://tuyensinh.ueh.edu.vn/bai-viet/thuong-mai-dien-tu-dai-hoc-chinh-quy-chuong-trinh-chuan/",
+                attention: "Nền tảng quan trọng nhất: Cung-Cầu, độ co giãn (Edp), thặng dư CS/PS khi có chính sách thuế, giá trần, giá sàn.",
+                notes: "Ôn trắc nghiệm tổng hợp lý thuyết, học qua Quizlet, tải slide từ otsv.com.",
+                career: "Business Analyst, Marketing Analytics",
+                completed: false
+            },
+            {
+                stt: 4,
+                semester: "Học Kỳ 1",
+                subject: "Luật kinh doanh",
+                ytLink: "",
+                uehLink: "https://tuyensinh.ueh.edu.vn/bai-viet/thuong-mai-dien-tu-dai-hoc-chinh-quy-chuong-trinh-chuan/",
+                attention: "Hiểu khung pháp lý của doanh nghiệp và quy chế kinh doanh trực tuyến.",
+                notes: "Làm tiểu luận UEH: Định dạng Times New Roman 12, cách dòng 1.5, trích dẫn chuẩn APA, tránh đạo văn.",
+                career: "Legal Compliance, Business Consultant",
+                completed: false
+            },
+            {
+                stt: 5,
+                semester: "Học Kỳ 1",
+                subject: "Triết học Mác – Lênin",
+                ytLink: "",
+                uehLink: "https://tuyensinh.ueh.edu.vn/bai-viet/thuong-mai-dien-tu-dai-hoc-chinh-quy-chuong-trinh-chuan/",
+                attention: "Rèn thế giới quan duy vật biện chứng. Đòi hỏi phân tích lập luận chặt chẽ trong tiểu luận.",
+                notes: "Cách viết tiểu luận: Đặt vấn đề logic, có phần mở đầu, nội dung, kết luận và tài liệu học thuật đáng tin cậy.",
+                career: "Critical Thinking Specialist",
+                completed: false
+            },
+            {
+                stt: 6,
+                semester: "Học Kỳ 1",
+                subject: "Tiếng Anh tổng quát",
+                ytLink: "",
+                uehLink: "https://tuyensinh.ueh.edu.vn/bai-viet/thuong-mai-dien-tu-dai-hoc-chinh-quy-chuong-trinh-chuan/",
+                attention: "Bồi dưỡng 4 kỹ năng cơ bản, tạo bước đệm cho tiếng Anh chuyên ngành và chuẩn ra trường.",
+                notes: "Luyện ngữ pháp & từ vựng hàng ngày. Mục tiêu tối thiểu TOEIC 550.",
+                career: "Global Communication Specialist",
+                completed: false
+            },
+            {
+                stt: 7,
+                semester: "Học Kỳ 2",
+                subject: "Thống kê ứng dụng trong kinh tế và kinh doanh",
+                ytLink: "https://www.youtube.com/playlist?list=PL3n-P3K7h_uqg0t8XpCHq8W9qZ3w8R8B5",
+                uehLink: "https://tuyensinh.ueh.edu.vn/bai-viet/thuong-mai-dien-tu-dai-hoc-chinh-quy-chuong-trinh-chuan/",
+                attention: "Dữ liệu nói lên điều gì: Hiểu trung bình, phương sai, phân phối chuẩn, kiểm định giả thuyết và mối liên hệ hồi quy.",
+                notes: "Sử dụng Excel hoặc SPSS để thống kê mô tả. Hiểu ý nghĩa cốt lõi của giá trị p-value trong báo cáo nghiên cứu.",
+                career: "Data Analyst, Data Scientist",
+                completed: false
+            },
+            {
+                stt: 8,
+                semester: "Học Kỳ 2",
+                subject: "Cơ sở công nghệ thông tin",
+                ytLink: "",
+                uehLink: "https://tuyensinh.ueh.edu.vn/bai-viet/thuong-mai-dien-tu-dai-hoc-chinh-quy-chuong-trinh-chuan/",
+                attention: "Cấu tạo máy tính, hệ điều hành, cách thức truyền tải dữ liệu internet và các nguyên tắc bảo mật thông tin cơ bản.",
+                notes: "Thành thạo công cụ Excel nâng cao là bắt buộc. Nhận chứng chỉ tin học IC3.",
+                career: "IT Support, System Analyst",
+                completed: false
+            },
+            {
+                stt: 9,
+                semester: "Học Kỳ 2",
+                subject: "Quản trị học",
+                ytLink: "",
+                uehLink: "https://tuyensinh.ueh.edu.vn/bai-viet/thuong-mai-dien-tu-dai-hoc-chinh-quy-chuong-trinh-chuan/",
+                attention: "Nắm vững 4 chức năng: Hoạch định, Tổ chức, Lãnh đạo, Kiểm soát để quản trị luồng vận hành doanh nghiệp.",
+                notes: "Phân tích các tình huống kinh tế (Case study). Tập kỹ năng thuyết trình, phân chia role, làm nhóm trưởng.",
+                career: "Project Manager, Business Analyst",
+                completed: false
+            },
+            {
+                stt: 10,
+                semester: "Học Kỳ 2",
+                subject: "Kinh tế vĩ mô",
+                ytLink: "https://www.youtube.com/playlist?list=PL3n-P3K7h_upb7H5FmX-QWf9Z7-x77MvN",
+                uehLink: "https://tuyensinh.ueh.edu.vn/bai-viet/thuong-mai-dien-tu-dai-hoc-chinh-quy-chuong-trinh-chuan/",
+                attention: "Nắm vững các chỉ số tổng hợp: GDP, lạm phát, thất nghiệp, các chính sách tài khóa và tiền tệ của chính phủ.",
+                notes: "Luyện bài tập chương mô hình IS-LM, phân tích tác động vĩ mô lên nền tảng kinh doanh số.",
+                career: "Market Researcher, Economist",
+                completed: false
+            },
+            {
+                stt: 11,
+                semester: "Học Kỳ 3",
+                subject: "Cơ sở lập trình",
+                ytLink: "https://www.youtube.com/playlist?list=PLFs0Y7A7IPX_S1H3wG-T-f4C4U1l8l6R-",
+                uehLink: "https://tuyensinh.ueh.edu.vn/bai-viet/thuong-mai-dien-tu-dai-hoc-chinh-quy-chuong-trinh-chuan/",
+                attention: "Tư duy thuật toán, biến, kiểu dữ liệu, các cấu trúc rẽ nhánh, vòng lặp và tổ chức chia nhỏ bài toán thành các hàm.",
+                notes: "Thực hành viết mã từ đầu (bằng Python hoặc C++). Tự học tư duy debug lỗi và sửa lỗi code.",
+                career: "Software Engineer, Data Engineer",
+                completed: false
+            },
+            {
+                stt: 12,
+                semester: "Học Kỳ 3",
+                subject: "Hệ thống thông tin quản lý",
+                ytLink: "",
+                uehLink: "https://tuyensinh.ueh.edu.vn/bai-viet/thuong-mai-dien-tu-dai-hoc-chinh-quy-chuong-trinh-chuan/",
+                attention: "Cách doanh nghiệp lớn ứng dụng CNTT (ERP, CRM, SCM) để quản lý quy trình tác nghiệp và đưa ra quyết định.",
+                notes: "Vẽ sơ đồ luồng quy trình kinh doanh (BPMN). Tìm hiểu hệ thống thực tế của Shopee/Lazada.",
+                career: "Business Analyst, Product Manager",
+                completed: false
+            },
+            {
+                stt: 13,
+                semester: "Học Kỳ 3",
+                subject: "Thương mại điện tử",
+                ytLink: "",
+                uehLink: "https://tuyensinh.ueh.edu.vn/bai-viet/thuong-mai-dien-tu-dai-hoc-chinh-quy-chuong-trinh-chuan/",
+                attention: "Hệ sinh thái TMĐT, các mô hình B2B, B2C, C2C, O2O. Hiện tượng tái trung gian (Reintermediation) và cổng thanh toán.",
+                notes: "Giải đề thi trắc nghiệm TMĐT UEH 2024. Thực hành mở thử và tối ưu hóa gian hàng trên Shopee/TikTok Shop.",
+                career: "E-commerce Specialist, Digital Merchant",
+                completed: false
+            },
+            {
+                stt: 14,
+                semester: "Học Kỳ 3",
+                subject: "Marketing căn bản",
+                ytLink: "https://www.youtube.com/playlist?list=PLt2B4KqgXv2v-gZ_gC71zD9_bZt6U4mI0",
+                uehLink: "https://tuyensinh.ueh.edu.vn/bai-viet/thuong-mai-dien-tu-dai-hoc-chinh-quy-chuong-trinh-chuan/",
+                attention: "Thấu hiểu nhu cầu thị trường, hành vi khách hàng trực tuyến, thiết kế mô hình 4P (Product, Price, Place, Promotion).",
+                notes: "Phân tích chiến lược định giá, phân phối của các hãng lớn. Khảo sát hành vi người tiêu dùng.",
+                career: "Marketing Specialist, Brand Executive",
+                completed: false
+            },
+            {
+                stt: 15,
+                semester: "Học Kỳ 4",
+                subject: "Cơ sở dữ liệu",
+                ytLink: "https://www.youtube.com/playlist?list=PLt2B4KqgXv2t4B3lQkY_Z7V7B_4m9m7p5",
+                uehLink: "https://tuyensinh.ueh.edu.vn/bai-viet/thuong-mai-dien-tu-dai-hoc-chinh-quy-chuong-trinh-chuan/",
+                attention: "Thiết kế cơ sở dữ liệu (ERD), kỹ thuật chuẩn hóa, thành thạo truy vấn SQL (SELECT, WHERE, JOIN, GROUP BY, HAVING).",
+                notes: "Primary Key và Foreign Key. Viết các truy vấn logic lồng nhau (Subquery) để tìm kiếm khách hàng VIP, tính doanh thu.",
+                career: "Data Analyst, Database Administrator",
+                completed: false
+            },
+            {
+                stt: 16,
+                semester: "Học Kỳ 4",
+                subject: "Nhập môn khoa học dữ liệu và trí tuệ nhân tạo",
+                ytLink: "",
+                uehLink: "https://tuyensinh.ueh.edu.vn/bai-viet/thuong-mai-dien-tu-dai-hoc-chinh-quy-chuong-trinh-chuan/",
+                attention: "Hiểu bản chất của AI, Machine Learning, thuật toán đề xuất sản phẩm và khai phá dữ liệu lớn.",
+                notes: "Phân tích mô hình thuật toán gợi ý của Netflix, TikTok và thuật toán gợi ý sản phẩm của sàn Shopee.",
+                career: "AI Engineer, Data Scientist",
+                completed: false
+            },
+            {
+                stt: 17,
+                semester: "Học Kỳ 4",
+                subject: "Marketing kỹ thuật số (Digital Marketing)",
+                ytLink: "",
+                uehLink: "https://tuyensinh.ueh.edu.vn/bai-viet/thuong-mai-dien-tu-dai-hoc-chinh-quy-chuong-trinh-chuan/",
+                attention: "Học về SEO, quảng cáo CPC, CPM, Remarketing, tối ưu tỷ lệ chuyển đổi (Conversion Rate).",
+                notes: "Thực hiện chạy thử chiến dịch A/B Testing, tối ưu hóa công cụ tìm kiếm trên website TMĐT.",
+                career: "Digital Marketer, Growth Hacker",
+                completed: false
+            },
+            {
+                stt: 18,
+                semester: "Học Kỳ 4",
+                subject: "Quản trị tác nghiệp thương mại",
+                ytLink: "",
+                uehLink: "https://tuyensinh.ueh.edu.vn/bai-viet/thuong-mai-dien-tu-dai-hoc-chinh-quy-chuong-trinh-chuan/",
+                attention: "Quy trình xử lý đơn hàng, quản lý kho, giao nhận hàng hóa và xử lý đối chiếu công nợ tài chính.",
+                notes: "Tìm hiểu bài toán vận hành thực tế của các đơn vị GHTK, Viettel Post; xử lý logistics ngược (đổi trả).",
+                career: "Operations Specialist, Logistics Coordinator",
+                completed: false
+            },
+            {
+                stt: 19,
+                semester: "Học Kỳ 5",
+                subject: "Phân tích dữ liệu thương mại điện tử",
+                ytLink: "",
+                uehLink: "https://tuyensinh.ueh.edu.vn/bai-viet/thuong-mai-dien-tu-dai-hoc-chinh-quy-chuong-trinh-chuan/",
+                attention: "Phân tích các chỉ số KPIs (Traffic, Conversion Rate, AOV) của gian hàng để đưa ra quyết định tối ưu hóa doanh số.",
+                notes: "Thực hành kết xuất dữ liệu Shopee/Lazada và trực quan hóa dữ liệu qua biểu đồ Excel hoặc Power BI.",
+                career: "E-commerce Data Analyst",
+                completed: false
+            },
+            {
+                stt: 20,
+                semester: "Học Kỳ 5",
+                subject: "Phát triển ứng dụng Thương mại điện tử",
+                ytLink: "",
+                uehLink: "https://tuyensinh.ueh.edu.vn/bai-viet/thuong-mai-dien-tu-dai-hoc-chinh-quy-chuong-trinh-chuan/",
+                attention: "Cách thức viết mã để phát triển website/app bán hàng trực tuyến, tích hợp thanh toán tự động.",
+                notes: "Thực hành lập trình backend/frontend tích hợp API thanh toán (Momo, VNPay) hoặc giỏ hàng số.",
+                career: "Fullstack Developer, Backend Engineer",
+                completed: false
+            },
+            {
+                stt: 21,
+                semester: "Học Kỳ 5",
+                subject: "Chiến lược kinh doanh Thương mại điện tử",
+                ytLink: "",
+                uehLink: "https://tuyensinh.ueh.edu.vn/bai-viet/thuong-mai-dien-tu-dai-hoc-chinh-quy-chuong-trinh-chuan/",
+                attention: "Định hướng chiến lược cạnh tranh trực tuyến, tối ưu hóa mô hình bán hàng hợp kênh Omni-channel và O2O.",
+                notes: "Phân tích case study về chiến lược kinh doanh số của các thương hiệu bán lẻ khi bước chân vào TMĐT.",
+                career: "Business Strategist, E-commerce Manager",
+                completed: false
+            },
+            {
+                stt: 22,
+                semester: "Học Kỳ 6",
+                subject: "Tư duy thiết kế",
+                ytLink: "",
+                uehLink: "https://tuyensinh.ueh.edu.vn/bai-viet/thuong-mai-dien-tu-dai-hoc-chinh-quy-chuong-trinh-chuan/",
+                attention: "Giải quyết vấn đề lấy con người làm trung tâm. Thiết kế tối ưu hóa giao diện và trải nghiệm khách hàng (UI/UX).",
+                notes: "Trải nghiệm quy trình 5 bước: Đồng cảm, Xác định, Lên ý tưởng, Tạo mẫu thử và Thử nghiệm thực tế sản phẩm.",
+                career: "UI/UX Designer, Product Owner",
+                completed: false
+            },
+            {
+                stt: 23,
+                semester: "Học Kỳ 6",
+                subject: "Bảo mật thông tin trong Thương mại điện tử",
+                ytLink: "",
+                uehLink: "https://tuyensinh.ueh.edu.vn/bai-viet/thuong-mai-dien-tu-dai-hoc-chinh-quy-chuong-trinh-chuan/",
+                attention: "Tìm hiểu PCI DSS, chữ ký số (Digital Signature), các cơ chế mã hóa dữ liệu bảo vệ giao dịch trực tuyến.",
+                notes: "Phân tích các phương thức lừa đảo, tấn công mạng phổ biến và cách phòng thủ cho hệ thống website.",
+                career: "Security Analyst, System Administrator",
+                completed: false
+            }
+        ];
+
+        let curriculumData = [];
+        let currentSemesterFilter = "All";
+
+        // Load data from localStorage or use default
+        function initData() {
+            const savedData = localStorage.getItem("ueh_curriculum_data");
+            if (savedData) {
+                curriculumData = JSON.parse(savedData);
+            } else {
+                curriculumData = JSON.parse(JSON.stringify(defaultCurriculum));
+                saveToStorage();
+            }
+            renderTable();
+            updateProgressBar();
+        }
+
+        // Save to localStorage
+        function saveToStorage() {
+            localStorage.setItem("ueh_curriculum_data", JSON.stringify(curriculumData));
+        }
+
+        // Show auto-save indicator
+        function showSaveIndicator() {
+            const indicator = document.getElementById("save-indicator");
+            indicator.classList.remove("hidden");
+            indicator.classList.add("flex");
+            setTimeout(() => {
+                indicator.classList.remove("flex");
+                indicator.classList.add("hidden");
+            }, 2000);
+        }
+
+        // Reset Data
+        function resetData() {
+            if (confirm("Bạn có chắc chắn muốn khôi phục toàn bộ bảng tính về dữ liệu gốc? Mọi chỉnh sửa của bạn sẽ bị xóa.")) {
+                curriculumData = JSON.parse(JSON.stringify(defaultCurriculum));
+                saveToStorage();
+                renderTable();
+                updateProgressBar();
+                showSaveIndicator();
+            }
+        }
+
+        // Render data based on filters and search
+        function renderTable() {
+            const tableBody = document.getElementById("table-body");
+            const searchVal = document.getElementById("search-input").value.toLowerCase();
+            tableBody.innerHTML = "";
+
+            curriculumData.forEach((item, index) => {
+                // Filter by Semester
+                if (currentSemesterFilter !== "All" && item.semester !== currentSemesterFilter) {
+                    if (currentSemesterFilter === "Học Kỳ 6" && (item.semester === "Học Kỳ 6" || item.semester === "Học Kỳ 7")) {
+                        // pass
+                    } else {
+                        return;
+                    }
+                }
+
+                // Filter by Search Input
+                const matchesSearch = 
+                    item.subject.toLowerCase().includes(searchVal) ||
+                    item.semester.toLowerCase().includes(searchVal) ||
+                    item.attention.toLowerCase().includes(searchVal) ||
+                    item.notes.toLowerCase().includes(searchVal) ||
+                    item.career.toLowerCase().includes(searchVal);
+
+                if (!matchesSearch) return;
+
+                // Color coding based on semester
+                let rowBgClass = "hover:bg-slate-50 transition duration-150";
+                if (item.semester === "Học Kỳ 1" || item.semester === "Học Kỳ 2") {
+                    rowBgClass += " bg-indigo-50/20";
+                } else if (item.semester === "Học Kỳ 3" || item.semester === "Học Kỳ 4") {
+                    rowBgClass += " bg-emerald-50/20";
+                } else {
+                    rowBgClass += " bg-amber-50/15";
+                }
+
+                const tr = document.createElement("tr");
+                tr.className = `${rowBgClass} ${item.completed ? 'opacity-85' : ''}`;
+                tr.innerHTML = `
+                    <td class="py-3 px-4 text-center">
+                        <input type="checkbox" ${item.completed ? 'checked' : ''} onchange="toggleCompleted(${item.stt})" class="w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500 cursor-pointer">
+                    </td>
+                    <td class="py-3 px-3 text-center font-semibold text-slate-500 text-xs">${item.stt}</td>
+                    <td class="py-3 px-4 font-bold text-slate-700 text-xs">${item.semester}</td>
+                    <td class="py-3 px-4 font-semibold text-slate-900">${item.subject}</td>
+                    <td class="py-3 px-4">
+                        <div contenteditable="true" onblur="updateCell(${item.stt}, 'ytLink', this.innerText)" class="px-2 py-1 bg-white border border-slate-200 rounded text-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 text-xs min-h-[28px] overflow-hidden truncate max-w-[200px]" title="Nhấp đúp để sửa">
+                            ${item.ytLink ? item.ytLink : ""}
+                        </div>
+                    </td>
+                    <td class="py-3 px-4">
+                        <a href="${item.uehLink}" target="_blank" class="text-indigo-600 hover:text-indigo-800 text-xs font-semibold inline-flex items-center gap-1">
+                            <i class="fa-solid fa-graduation-cap"></i> Link UEH
+                        </a>
+                    </td>
+                    <td class="py-3 px-4 text-slate-600 text-xs leading-relaxed">${item.attention}</td>
+                    <td class="py-3 px-4">
+                        <div contenteditable="true" onblur="updateCell(${item.stt}, 'notes', this.innerText)" class="px-2 py-1 bg-white border border-slate-200 rounded text-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 text-xs min-h-[40px] leading-relaxed" title="Nhấp đúp để sửa">
+                            ${item.notes}
+                        </div>
+                    </td>
+                    <td class="py-3 px-4">
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
+                            <i class="fa-solid fa-briefcase mr-1"></i> ${item.career}
+                        </span>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        // Toggle checkbox
+        function toggleCompleted(stt) {
+            const index = curriculumData.findIndex(item => item.stt === stt);
+            if (index !== -1) {
+                curriculumData[index].completed = !curriculumData[index].completed;
+                saveToStorage();
+                updateProgressBar();
+                renderTable();
+            }
+        }
+
+        // Update single editable cell
+        function updateCell(stt, field, newText) {
+            const index = curriculumData.findIndex(item => item.stt === stt);
+            if (index !== -1) {
+                // Only save if content changed
+                if (curriculumData[index][field] !== newText.trim()) {
+                    curriculumData[index][field] = newText.trim();
+                    saveToStorage();
+                    showSaveIndicator();
+                }
+            }
+        }
+
+        // Update top Progress bar
+        function updateProgressBar() {
+            const total = curriculumData.length;
+            const completed = curriculumData.filter(item => item.completed).length;
+            const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            document.getElementById("progress-text").innerText = `${completed}/${total} Môn (${percent}%)`;
+            document.getElementById("progress-bar").style.width = `${percent}%`;
+        }
+
+        // Set active semester filter
+        function setSemesterFilter(semester) {
+            currentSemesterFilter = semester;
+            
+            // UI tab update
+            const tabs = document.querySelectorAll(".semester-tab");
+            tabs.forEach(tab => {
+                if (tab.getAttribute("data-semester") === semester) {
+                    tab.className = "semester-tab px-3 py-1.5 rounded-md text-xs font-semibold transition duration-150 whitespace-nowrap bg-white text-slate-800 shadow-sm";
+                } else {
+                    tab.className = "semester-tab px-3 py-1.5 rounded-md text-xs font-semibold transition duration-150 whitespace-nowrap text-slate-600 hover:text-slate-800";
+                }
+            });
+
+            renderTable();
+        }
+
+        // Filter search input
+        function filterData() {
+            renderTable();
+        }
+
+        // Export data to CSV
+        function exportToCSV() {
+            let csvContent = "\uFEFF"; // UTF-8 BOM for Excel Vietnamese compatibility
+            csvContent += "STT,Hoc Ky,Mon Hoc,Link YouTube,Link UEH,Chu Y Mon Hoc,Ghi Chu Ca Nhan,Dinh Huong Nghe Nghiep,Trang Thai\n";
+
+            curriculumData.forEach(item => {
+                const status = item.completed ? "Da Hoan Thanh" : "Chua Hoan Thanh";
+                // Escaping double quotes for CSV
+                const cleanSubject = `"${item.subject.replace(/"/g, '""')}"`;
+                const cleanAttention = `"${item.attention.replace(/"/g, '""')}"`;
+                const cleanNotes = `"${item.notes.replace(/"/g, '""')}"`;
+                const cleanCareer = `"${item.career.replace(/"/g, '""')}"`;
+                
+                csvContent += `${item.stt},${item.semester},${cleanSubject},"${item.ytLink}","${item.uehLink}",${cleanAttention},${cleanNotes},${cleanCareer},${status}\n`;
+            });
+
+            // Trigger Browser Download
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            link.setAttribute("href", url);
+            link.setAttribute("download", "Lo_Trinh_Hoc_Tap_TMDT_UEH.csv");
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Initialize table on load
+        window.onload = function() {
+            initData();
+        };
+    </script>
+</body>
+</html>
